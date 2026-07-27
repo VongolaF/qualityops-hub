@@ -1,0 +1,25 @@
+{
+  "lane": "primary-docs",
+  "query": "persistent agent memory graph backend",
+  "proposed_answer": "Graph-backed memory is strongest when provenance and relationships matter.",
+  "key_findings": [
+    "Finding 1",
+    "Finding 2"
+  ],
+  "references": [
+    {
+      "title": "Source title",
+      "url": "https://example.com",
+      "type": "primary",
+      "bias": "low"
+    }
+  ],
+  "confidence": 0.8,
+  "confidence_reason": "Short reason for confidence level.",
+  "open_questions": [
+    "Open question 1"
+  ],
+  "follow_up_queries": [
+    "Follow-up query 1"
+  ]
+}

@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Report Template</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 10% 0%, #eef4ff 0%, #f6f9ff 35%, #f3f6fb 100%);
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+    .title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      margin: 8px 0 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 88px;
+    }
+    .kpi .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .kpi .value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--primary);
+    }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .abstract {
+      margin: 0;
+      color: #334155;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .chart-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .chart-wrap {
+      position: relative;
+      min-height: 250px;
+      height: 250px;
+      flex: 1;
+    }
+    .story-card {
+      grid-column: 1 / -1;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #334155;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .table th,
+    .table td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+    }
+    .table th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+    .list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #334155;
+    }
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 id="reportTitle" class="title">Sprint Test Report</h1>
+      <p id="reportSub" class="sub">Project: - | Generated: - | Reporter: -</p>
+    </header>
+
+    <section class="kpi-grid" aria-label="KPI summary">
+      <div class="kpi"><div class="label">Story 总数</div><div id="kpiStory" class="value">0</div></div>
+      <div class="kpi"><div class="label">Test 总数</div><div id="kpiTest" class="value">0</div></div>
+      <div class="kpi"><div class="label">Defect 总数</div><div id="kpiDefect" class="value">0</div></div>
+      <div class="kpi"><div class="label">Passed</div><div id="kpiPassed" class="value">0</div></div>
+      <div class="kpi"><div class="label">Pass Rate</div><div id="kpiPassRate" class="value">0.00%</div></div>
+    </section>
+
+    <section class="section">
+      <h2>Abstract</h2>
+      <p id="abstractText" class="abstract"></p>
+    </section>
+
+    <section class="section">
+      <h2>需求和验证</h2>
+      <div class="chart-grid">
+        <div class="chart-card story-card">
+          <h3>各 Story 视图</h3>
+          <div class="tabs" role="tablist" aria-label="Story views">
+            <button class="tab active" data-view="testType" type="button">各 Story Test 类型（Manual/Auto）</button>
+            <button class="tab" data-view="defect" type="button">各 Story 缺陷占比</button>
+          </div>
+          <div class="chart-wrap"><canvas id="storyChart"></canvas></div>
+          <p id="storyHint" class="note">点击柱子可打开对应 Story（Jira）。</p>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 8px;font-size:15px;">Summary of Test Results</h3>
+      <table class="table" id="summaryTable">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>User Story</th>
+            <th>Test Case Numbers</th>
+            <th>No Run</th>
+            <th>Passed</th>
+            <th>Failed</th>
+            <th>Blocked</th>
+            <th>N/A</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>Defect Lifecycle Analysis</h2>
+
+      <h3 style="margin:8px 0 8px;font-size:15px;">A. Lifecycle Summary</h3>
+      <table class="table" id="lifecycleTable">
+        <thead>
+          <tr>
+            <th>Scope</th>
+            <th>Total Defects</th>
+            <th>Open</th>
+            <th>Resolved/Closed</th>
+            <th>Reopen Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="scopeCell">-</td>
+            <td id="defectTotalCell">0</td>
+            <td id="defectOpenCell">0</td>
+            <td id="defectResolvedCell">0</td>
+            <td id="defectReopenCell">0.00%</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:12px 0 8px;font-size:15px;">B. Causes Of Defects</h3>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Status</h3>
+          <div class="chart-wrap"><canvas id="statusPie"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Severity</h3>
+          <div class="chart-wrap"><canvas id="severityPie"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Defect Introduction Stage</h3>
+          <div class="chart-wrap"><canvas id="injectionPie"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Causes Of Defects</h3>
+          <div class="chart-wrap"><canvas id="causePie"></canvas></div>
+        </div>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer;font-weight:600;">Defect Details</summary>
+        <table class="table" id="defectTable">
+          <thead>
+            <tr>
+              <th>Defect</th>
+              <th>Summary</th>
+              <th>Status</th>
+              <th>Severity</th>
+              <th>Defect Introduction Stage</th>
+              <th>Causes Of Defects</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="section">
+      <h2>结论摘要</h2>
+      <ul id="conclusionList" class="list"></ul>
+      <p id="scopeNote" class="note"></p>
+    </section>
+  </div>
+
+  <script src="./template-sample-data.js"></script>
+  <script>
+    // Replace these data blocks with real Jira/Xray aggregation result.
+    // This matches references/data-inquire-logic.md:
+    // 1) story-level defect counts
+    // 2) story-level manual/auto counts
+    // 3) summary by status (no run / passed / failed / blocked / N/A)
+    // 4) defect lifecycle dimensions: status / severity / introduction stage / causes
+    const DATA = window.REPORT_TEMPLATE_SAMPLE_DATA || {
+      meta: {
+        sprintId: "SPRINT_ID_SAMPLE",
+        projectKey: "PROJECT",
+        generatedAt: "YYYY-MM-DD",
+        reporter: "REPORTER_NAME",
+        jiraBaseUrl: "https://your-jira-host.example.com/browse/"
+      },
+      stories: [],
+      defects: []
+    };
+
+    const qs = (id) => document.getElementById(id);
+    const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+    function pct(num, den) {
+      if (!den) return "0.00%";
+      return `${((num / den) * 100).toFixed(2)}%`;
+    }
+
+    function groupCount(items, key, fallbackLabel) {
+      const out = {};
+      items.forEach((item) => {
+        const k = item[key] || fallbackLabel;
+        out[k] = (out[k] || 0) + 1;
+      });
+      return out;
+    }
+
+    function buildTableRows() {
+      const tbody = qs("summaryTable").querySelector("tbody");
+      tbody.innerHTML = "";
+
+      let totalTests = 0;
+      let totalNoRun = 0;
+      let totalPassed = 0;
+      let totalFailed = 0;
+      let totalBlocked = 0;
+      let totalNA = 0;
+
+      DATA.stories.forEach((s, idx) => {
+        const rowTotal = s.manual + s.auto;
+        totalTests += rowTotal;
+        totalNoRun += s.status.noRun;
+        totalPassed += s.status.passed;
+        totalFailed += s.status.failed;
+        totalBlocked += s.status.blocked;
+        totalNA += s.status.na;
+
+        const rowResult = s.status.failed > 0
+          ? "Failed"
+          : s.status.blocked > 0
+            ? "Blocked"
+            : s.status.noRun === rowTotal
+              ? "No Run"
+              : s.status.passed === rowTotal
+                ? "Passed"
+                : "In Progress";
+
+        tbody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${s.name}</td>
+            <td>${rowTotal}</td>
+            <td>${s.status.noRun}</td>
+            <td>${s.status.passed}</td>
+            <td>${s.status.failed}</td>
+            <td>${s.status.blocked}</td>
+            <td>${s.status.na}</td>
+            <td>${rowResult}</td>
+          </tr>
+        `);
+      });
+
+      const passRate = pct(totalPassed, totalTests);
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr>
+          <td><strong>Total</strong></td>
+          <td>-</td>
+          <td><strong>${totalTests}</strong></td>
+          <td><strong>${totalNoRun}</strong></td>
+          <td><strong>${totalPassed}</strong></td>
+          <td><strong>${totalFailed}</strong></td>
+          <td><strong>${totalBlocked}</strong></td>
+          <td><strong>${totalNA}</strong></td>
+          <td><strong>${passRate} Pass Rate</strong></td>
+        </tr>
+      `);
+
+      return {
+        totalTests,
+        totalNoRun,
+        totalPassed,
+        totalFailed,
+        totalBlocked,
+        totalNA,
+        passRate
+      };
+    }
+
+    function buildDefectTable() {
+      const tbody = qs("defectTable").querySelector("tbody");
+      tbody.innerHTML = "";
+
+      if (!DATA.defects.length) {
+        tbody.insertAdjacentHTML("beforeend", "<tr><td colspan='6'>No defects in current scope.</td></tr>");
+        return;
+      }
+
+      DATA.defects.forEach((d) => {
+        const link = `${DATA.meta.jiraBaseUrl}${d.key}`;
+        tbody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td><a href="${link}" target="_blank" rel="noopener noreferrer">${d.key}</a></td>
+            <td>${d.summary}</td>
+            <td>${d.status}</td>
+            <td>${d.severity}</td>
+            <td>${d.stage}</td>
+            <td>${d.cause}</td>
+          </tr>
+        `);
+      });
+    }
+
+    const chartInstances = [];
+
+    function destroyCharts() {
+      chartInstances.forEach((c) => c.destroy());
+      chartInstances.length = 0;
+    }
+
+    function pie(canvasId, labels, values, colors) {
+      const chart = new Chart(qs(canvasId), {
+        type: "pie",
+        data: {
+          labels,
+          datasets: [{ data: values, backgroundColor: colors }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "right" },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = sum(values);
+                  const val = Number(ctx.raw || 0);
+                  return `${ctx.label}: ${val} (${pct(val, total)})`;
+                }
+              }
+            }
+          }
+        }
+      });
+      chartInstances.push(chart);
+      return chart;
+    }
+
+    let storyChart;
+    let activeStoryKeys = [];
+
+    function renderStoryChart(view) {
+      const labels = DATA.stories.map((s) => s.name);
+      const keys = DATA.stories.map((s) => s.key);
+
+      let datasets = [];
+      let xTitle = "Count";
+      let stacked = false;
+      let hint = "点击柱子可打开对应 Story（Jira）。";
+
+      if (view === "testType") {
+        datasets = [
+          {
+            label: "Manual",
+            data: DATA.stories.map((s) => s.manual),
+            backgroundColor: "#14b8a6"
+          },
+          {
+            label: "Auto",
+            data: DATA.stories.map((s) => s.auto),
+            backgroundColor: "#6366f1"
+          }
+        ];
+        xTitle = "Test Case Count";
+        stacked = true;
+        hint = "规则：Type=Manual 计入 Manual，其余计入 Auto。";
+      } else {
+        datasets = [
+          {
+            label: "Defects",
+            data: DATA.stories.map((s) => s.defects),
+            backgroundColor: "#3b82f6"
+          }
+        ];
+        xTitle = "Defect Count";
+        stacked = false;
+        hint = "规则：统计当前 Sprint Story 关联 Defect 数量。";
+      }
+
+      activeStoryKeys = keys;
+      qs("storyHint").textContent = hint;
+
+      if (storyChart) {
+        storyChart.destroy();
+      }
+
+      storyChart = new Chart(qs("storyChart"), {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { beginAtZero: true, stacked, title: { display: true, text: xTitle } },
+            y: { stacked }
+          },
+          plugins: {
+            legend: { display: view === "testType", position: "top" }
+          },
+          onClick: (_, elements) => {
+            if (!elements || !elements.length) return;
+            const idx = elements[0].index;
+            const issueKey = activeStoryKeys[idx];
+            if (!issueKey) return;
+            window.open(`${DATA.meta.jiraBaseUrl}${issueKey}`, "_blank", "noopener,noreferrer");
+          }
+        }
+      });
+    }
+
+    function renderPies() {
+      const status = groupCount(DATA.defects, "status", "Unspecified");
+      const severity = groupCount(DATA.defects, "severity", "Unspecified");
+      const stage = groupCount(DATA.defects, "stage", "Unspecified");
+      const cause = groupCount(DATA.defects, "cause", "Unspecified");
+
+      pie("statusPie", Object.keys(status), Object.values(status), ["#ef4444", "#f59e0b", "#3b82f6", "#22c55e", "#9ca3af"]);
+      pie("severityPie", Object.keys(severity), Object.values(severity), ["#dc2626", "#f97316", "#3b82f6", "#22c55e", "#9ca3af"]);
+      pie("injectionPie", Object.keys(stage), Object.values(stage), ["#3b82f6", "#8b5cf6", "#14b8a6", "#f59e0b", "#ef4444", "#9ca3af", "#6366f1"]);
+      pie("causePie", Object.keys(cause), Object.values(cause), ["#6366f1", "#06b6d4", "#14b8a6", "#f59e0b", "#ef4444", "#9ca3af"]);
+
+      return { status, severity, stage, cause };
+    }
+
+    function renderMeta() {
+      qs("reportTitle").textContent = `Sprint ${DATA.meta.sprintId} 测试报告`;
+      qs("reportSub").textContent = `Project: ${DATA.meta.projectKey} | 生成日期: ${DATA.meta.generatedAt} | Reporter: ${DATA.meta.reporter}`;
+      qs("scopeCell").textContent = `Sprint ${DATA.meta.sprintId}`;
+    }
+
+    function renderConclusion(summary, grouped) {
+      const storyCount = DATA.stories.length;
+      const defectCount = DATA.defects.length;
+      const list = qs("conclusionList");
+      list.innerHTML = "";
+
+      [
+        `当前统计范围：Story ${storyCount}、Test ${summary.totalTests}、Defect ${defectCount}。`,
+        `测试执行汇总：Passed ${summary.totalPassed}、No Run ${summary.totalNoRun}、Failed ${summary.totalFailed}、Blocked ${summary.totalBlocked}、N/A ${summary.totalNA}。`,
+        `当前通过率：${summary.passRate}。`,
+        `Defect 状态分布：${Object.entries(grouped.status).map(([k, v]) => `${k}=${v}`).join("，") || "无"}。`
+      ].forEach((line) => {
+        list.insertAdjacentHTML("beforeend", `<li>${line}</li>`);
+      });
+
+      qs("scopeNote").textContent = "口径说明：Defect 分析基于当前 Sprint 下 Story 关联的真实 Defect 数据；Manual/Auto 分类规则见 references/data-inquire-logic.md。";
+    }
+
+    function renderHeaderKpi(summary) {
+      qs("kpiStory").textContent = String(DATA.stories.length);
+      qs("kpiTest").textContent = String(summary.totalTests);
+      qs("kpiDefect").textContent = String(DATA.defects.length);
+      qs("kpiPassed").textContent = String(summary.totalPassed);
+      qs("kpiPassRate").textContent = summary.passRate;
+
+      const openCount = DATA.defects.filter((d) => ["Open", "In Progress"].includes(d.status)).length;
+      const resolvedCount = DATA.defects.length - openCount;
+      const reopenCount = sum(DATA.defects.map((d) => Number(d.reopenCount || 0)));
+
+      qs("defectTotalCell").textContent = String(DATA.defects.length);
+      qs("defectOpenCell").textContent = String(openCount);
+      qs("defectResolvedCell").textContent = String(resolvedCount);
+      qs("defectReopenCell").textContent = pct(reopenCount, Math.max(DATA.defects.length, 1));
+
+      qs("abstractText").textContent =
+`Test period: Sprint ${DATA.meta.sprintId} (Reporter: ${DATA.meta.reporter}).
+
+本报告基于 Jira/Xray 在当前 Sprint 范围内的 Story/Test/Defect 关联数据汇总。
+
+当前通过率 ${summary.passRate}，建议优先处理 Failed/Blocked 并持续压降 No Run。`;
+    }
+
+    function bindTabs() {
+      const tabs = Array.from(document.querySelectorAll(".tab"));
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          renderStoryChart(tab.getAttribute("data-view"));
+        });
+      });
+    }
+
+    function bootstrap() {
+      renderMeta();
+      const summary = buildTableRows();
+      buildDefectTable();
+      renderHeaderKpi(summary);
+      bindTabs();
+      renderStoryChart("testType");
+      // Clear pie-chart instances before rebuilding them; storyChart manages itself.
+      destroyCharts();
+      const grouped = renderPies();
+      renderConclusion(summary, grouped);
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

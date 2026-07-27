@@ -1,0 +1,5 @@
+round,scenario_name,interface_execution_mode,concurrency,sleep_seconds,notes
+1,baseline,single,10,5,single API baseline verification
+1,normal,concurrent,50,5,regular business window
+2,peak,concurrent,100,5,peak hour traffic
+2,stress,concurrent,200,10,capacity upper-bound probing

@@ -1,0 +1,14 @@
+{
+  "_note": "X-ray custom field IDs — discovered at runtime via GET /rest/api/2/field. Cache TTL: 24 hours. If fields are empty, the test-case-design agent will auto-discover them in Phase 0.",
+  "discoveredAt": null,
+  "jiraInstance": null,
+  "fields": {
+    "testType": null,
+    "testSteps": null,
+    "testDefinition": null,
+    "testRepository": null,
+    "testPlanLink": null,
+    "testExecutionStatus": null,
+    "testRunStatus": null
+  }
+}

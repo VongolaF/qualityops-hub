@@ -1,0 +1,51 @@
+# =============================================================================
+# Database Access — Shared Connection Configuration
+# =============================================================================
+# 由 db-access 技能维护与读取。
+# 凭证通过 passwordEnv 环境变量读取，不在此文件中存储明文密码。
+# =============================================================================
+
+defaults:
+  project: "default"
+  environment: "dev"
+  operation: "read"
+
+projects:
+  default:
+    displayName: "Default Project"
+    environments:
+      dev:
+        host: "localhost"
+        port: 5432
+        database: "app_dev"
+        schema: "public"
+        type: "postgresql"
+        profiles:
+          readonly:
+            usernameEnv: "DB_READONLY_USER"
+            passwordEnv: "DB_READONLY_PASSWORD"
+          readwrite:
+            usernameEnv: "DB_READWRITE_USER"
+            passwordEnv: "DB_READWRITE_PASSWORD"
+        operationRouting:
+          read: "readonly"
+          write: "readwrite"
+          ddl: "readwrite"
+
+# ---------------------------------------------------------------------------
+# 新增环境示例:
+# ---------------------------------------------------------------------------
+#   prod:
+#     host: "prod-db.example.com"
+#     port: 5432
+#     database: "app_prod"
+#     type: "postgresql"
+#     profiles:
+#       readonly:
+#         usernameEnv: "PROD_DB_READONLY_USER"
+#         passwordEnv: "PROD_DB_READONLY_PASSWORD"
+#     operationRouting:
+#       read: "readonly"
+#       write: null       # 生产环境禁止写入
+#       ddl: null
+# ---------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+____,__URL,____,______
+sample_login,https://example.test/api/v1/login,POST,"{\username\"":\""demo\"""
+sample_list,https://example.test/api/v1/list,GET,
+sample_create,https://example.test/api/v1/resource,POST,"{\name\"":\""demo\"""

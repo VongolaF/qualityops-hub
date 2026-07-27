@@ -1,0 +1,56 @@
+# =============================================================================
+# 系统环境与代码仓配置
+# =============================================================================
+# 此文件可提交到 Git（团队共享），不包含密钥。密钥在 .env 中管理。
+# Agent 在 Phase 0 读取此文件获取环境和代码仓配置。
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# 多环境 URL 配置
+# ---------------------------------------------------------------------------
+environments:
+  local:
+    baseUrl: "http://localhost:8080"
+    dashboard: "TEST-BOARD"
+  dev:
+    baseUrl: "https://dev.example.com"
+    dashboard: "DEV-BOARD"
+  staging:
+    baseUrl: "https://staging.example.com"
+    dashboard: "STAGING-BOARD"
+  prod:
+    baseUrl: "https://prod.example.com"
+    dashboard: "PROD-BOARD"
+
+# 默认环境（Agent 未指定 --env 时使用）
+defaultEnv: "local"
+
+# ---------------------------------------------------------------------------
+# 代码仓配置
+# ---------------------------------------------------------------------------
+# 当本地目录下没有前后端代码时，Agent 通过此处配置从远端读取。
+# 默认采用 GitHub；也支持 local 指向本地代码目录。
+# ---------------------------------------------------------------------------
+
+repositories:
+  frontend:
+    # type: github | local
+    type: github
+    repo: "your-org/frontend"
+    ref: "main"
+    paths:
+      - "src/views/"
+      - "src/components/"
+      - "src/api/"
+      - "src/router/"
+      - "src/store/"
+
+  backend:
+    type: github
+    repo: "your-org/backend"
+    ref: "main"
+    paths:
+      - "controller/"
+      - "service/"
+      - "repository/"
+      - "model/"
