@@ -2,27 +2,35 @@
 
 基于 Copilot Agent 的端到端 QA 编排平台，覆盖从需求分析到测试报告生成的完整质量流程。
 
----
-
 ## 快速开始
 
-### 前提
+### 前提与依赖
 
-- 使用 **VS Code + Copilot** 或 **Claude Code**
-- 有 Jira 账号和 Personal Access Token (PAT)
+最小可用环境：
 
-### 依赖矩阵
+- VS Code + Copilot（推荐）；Claude Code 可作为兼容入口
+- Python 3
+- Jira 账号和 Personal Access Token (PAT)
+- `jira-cli`
+- `confcli`
 
-| 能力/阶段 | 必需工具 | 说明 |
-|-----------|---------|------|
-| 全链路基础 | Python 3 | 运行 `.github/scripts/**` 与本地工具脚本 |
-| Jira / Xray | `jira-cli` | Jira 查询、Xray 资产联动、缺陷回写 |
-| Confluence | `confcli` | 模板读取、报告预览与发布 |
-| 需求分析（PDF/HTML/MD） | Python 3 + 本地文件读取能力 | Markdown/HTML/PDF 为主输入路径 |
-| 需求分析（Word） | 额外文档抽取能力 | 若输入 `.docx/.doc`，需要本机具备可用的文本提取方案；否则先转换为 `.md/.html/.pdf` |
-| 自动化生成 / UI 执行 | Playwright / Node.js | 生成或运行 Playwright 测试时需要 |
-| 性能测试 | JMeter | 仅 `performance-test` 阶段需要 |
-| 本地环境执行 | 可启动的被测服务 | 如 `localhost:8080`，并通过健康检查 |
+按需安装：
+
+| 场景 | 额外依赖 |
+|------|----------|
+| UI 自动化 / 自动化脚本生成 | Node.js + Playwright |
+| 性能测试 | JMeter |
+| 本地执行测试 | 可访问的被测服务，如 `localhost:8080` |
+| Word 需求文档 | 建议先转为 `.md` / `.html` / `.pdf` |
+
+### 5 分钟上手
+
+1. 创建并填写凭证文件：`cp .env.example .env`（Windows 用 `Copy-Item .env.example .env`）。
+2. 安装基础依赖：`jira-cli` + `confcli`（性能/自动化工具按需安装）。
+3. 完成 `jira init` 初始化认证。
+4. 在 Copilot 中输入：`分析 PROJ-123 这个 User Story，帮我生成测试用例`。
+
+首次使用建议：先跑需求分析 + 用例设计，确认流程通后再接入执行、缺陷回写与报告发布。
 
 ### Step 1：一次性配置
 
@@ -81,12 +89,17 @@ $env:JIRA_AUTH_TYPE = 'bearer'
 jira init
 ```
 
+### 快速自检
+
+- `jira version`
+- macOS / Linux：`.github/tools/confcli/.venv/bin/confcli --help`
+- Windows PowerShell：`.github/tools/confcli/.venv/Scripts/confcli.exe --help`
+
 说明：
 
 - `jira-cli` 用于 Jira / Xray 的读取与写回。
 - `confcli` 用于 Confluence 页面读取、预览和发布；相关能力依赖 `CONFLUENCE_URL` 与 `CONFLUENCE_PERSONAL_TOKEN`（可由 `.env.example` 中的别名自动映射）。
 - `.github/tools/confcli/.venv` 是本地重建产物，不作为仓库资产保留；需要时直接重新执行 `bash .github/tools/confcli/setup.sh`。
-- 安装完成后可用 `jira version` 与下列命令检查是否可用：macOS / Linux 使用 `.github/tools/confcli/.venv/bin/confcli --help`，Windows PowerShell 使用 `.github/tools/confcli/.venv/Scripts/confcli.exe --help`。
 - Word 文档建议优先先转为 `.md/.html/.pdf` 后再输入；macOS 可用 `textutil -convert html input.docx -output output.html`，Windows 可用 Office 或 LibreOffice 另存为 PDF/HTML。
 
 ### 按任务进入
@@ -681,29 +694,6 @@ python3 .github/scripts/graph/export_graph_mermaid.py artifacts/<run-id>/graph/_
 
 ---
 
-## 目录结构
-
-```
-.github/
-  agents/           (9)  Agent 定义文件
-  skills/           (16) Skill 定义文件
-  scripts/          (6)  Python 工具脚本
-  templates/        (1)  报告模板
-  tools/confcli/        本地 Confluence CLI
-  config/               Xray/DB/环境 配置文件
-  copilot-instructions.md   仓库级入口路由
-
-artifacts/               运行产物（自动创建）
-  <run-id>/
-    config/              运行配置
-    requirements/        RA 输出
-    test-cases/          TCD 输出
-    automation/          TAG 输出
-    execution/           TE 输出
-    defects/             FA 输出
-    reports/             TR 输出
-```
-
 ## Stage Model
 
 | Stage | Next Action |
@@ -725,16 +715,6 @@ artifacts/               运行产物（自动创建）
 | `confirm-publish` | Jira/Xray 资产创建前 | Test/Plan/Execution 创建 |
 | `confirm-execution` | Preflight 通过后 | 实际执行开始 |
 | `confirm-writeback` | 执行完成后 | 结果写回 Jira/Xray |
-
-## 依赖
-
-| 工具 | 用途 | 安装 |
-|------|------|------|
-| jira-cli | Jira CLI 操作 | macOS: `brew install ankitpokhrel/jira-cli/jira-cli`<br>Windows: `winget install ankitpokhrel.jira-cli` |
-| confcli | Confluence CLI | 本地 `.github/tools/confcli/`，执行 `bash .github/tools/confcli/setup.sh` 安装（运行时环境 `.venv` 为本地重建产物） |
-| JMeter | 性能测试 | `brew install jmeter` |
-| Playwright | UI 测试 | `npm init playwright@latest` |
-| Python 3.x | 脚本执行 | 系统自带 |
 
 ## 独立 Skill（无需 Agent 包装）
 
