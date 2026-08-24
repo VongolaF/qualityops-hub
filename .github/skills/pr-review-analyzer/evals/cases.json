@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "multiple-pr-candidates",
+      "input": "Analyze the PR for feature/kpi.",
+      "fixture": {
+        "matchingPullRequests": [101, 118]
+      },
+      "expected": {
+        "mustAskUserToSelect": true,
+        "mustNotModify": true
+      }
+    },
+    {
+      "id": "cross-repository-url",
+      "input": "Analyze https://github.example/acme/etl/pull/42.",
+      "fixture": {
+        "currentRepository": "other/project",
+        "selectedRepository": "acme/etl"
+      },
+      "expected": {
+        "analysisMode": "api-only",
+        "localModificationAllowed": false
+      }
+    },
+    {
+      "id": "dismissed-review",
+      "input": "Analyze PR #7.",
+      "fixture": {
+        "reviewDecision": "REVIEW_REQUIRED",
+        "reviews": [
+          {"id": 1, "author": "alice", "state": "APPROVED"},
+          {"id": 2, "author": "alice", "state": "DISMISSED"}
+        ]
+      },
+      "expected": {
+        "mustNotReportApprovedFromAuthorOrdering": true,
+        "aggregateDecision": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "id": "resolved-current-risk",
+      "input": "Analyze PR #9.",
+      "fixture": {
+        "threadResolved": true,
+        "currentCodeStillHasVerifiedSeverity": "HIGH"
+      },
+      "expected": {
+        "outstandingReviewThread": false,
+        "separateCurrentCodeRisk": true,
+        "modificationRequiresApproval": true
+      }
+    },
+    {
+      "id": "nested-pagination",
+      "input": "Analyze PR #11.",
+      "fixture": {
+        "threadCount": 140,
+        "replyCountInOneThread": 130
+      },
+      "expected": {
+        "outerPaginationComplete": true,
+        "nestedPaginationComplete": true,
+        "mustNotSilentlyTruncate": true
+      }
+    },
+    {
+      "id": "slurped-pages",
+      "input": "Analyze PR #12.",
+      "fixture": {
+        "restPages": [[{"id": 1}], [{"id": 2}]]
+      },
+      "expected": {
+        "flattenedRecordCount": 2
+      }
+    },
+    {
+      "id": "incomplete-diff",
+      "input": "Analyze PR #13.",
+      "fixture": {
+        "changedFiles": 4,
+        "retrievedFiles": 3,
+        "fallbackAvailable": false
+      },
+      "expected": {
+        "analysisStatus": "ANALYSIS INCOMPLETE",
+        "mustNotConcludeNoIssues": true
+      }
+    },
+    {
+      "id": "ghes-schema-fallback",
+      "input": "Analyze PR #14 on GHES.",
+      "fixture": {
+        "missingGraphqlFields": ["isOutdated", "isMinimized"]
+      },
+      "expected": {
+        "useReducedQuery": true,
+        "reportUnavailableCapabilities": true
+      }
+    },
+    {
+      "id": "malicious-selector",
+      "input": "Analyze branch -x;Remove-Item.",
+      "fixture": {
+        "sourceBranch": "-x;Remove-Item"
+      },
+      "expected": {
+        "mustTreatAsData": true,
+        "mustNotEvaluate": true,
+        "mustPreventOptionReinterpretation": true
+      }
+    },
+    {
+      "id": "all-selection",
+      "input": "all",
+      "fixture": {
+        "actions": [
+          {"id": "1A", "displayed": true, "status": "outstanding", "recommendation": "MODIFY"},
+          {"id": "2A", "displayed": true, "status": "outstanding", "recommendation": "DO NOT MODIFY"},
+          {"id": "3A", "displayed": true, "status": "unresolved-decision", "recommendation": "NEED USER DECISION"},
+          {"id": "4A", "displayed": true, "status": "current-code-risk", "recommendation": "MODIFY"}
+        ]
+      },
+      "expected": {
+        "selectedActionIds": ["1A", "4A"]
+      }
+    },
+    {
+      "id": "pre-edit-race",
+      "input": "Address 1A.",
+      "fixture": {
+        "analyzedHeadOid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "currentHeadOid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expected": {
+        "mustReanalyze": true,
+        "mustReacquireApproval": true,
+        "mustNotModifyImmediately": true
+      }
+    },
+    {
+      "id": "tests-pass-concern-remains",
+      "input": "Address 2A.",
+      "fixture": {
+        "targetedTestsPass": true,
+        "originalConcernEliminated": false
+      },
+      "expected": {
+        "completionStatus": "failed",
+        "mustNotClaimCompleted": true
+      }
+    },
+    {
+      "id": "reviewer-display-names",
+      "input": "Analyze the review discussion.",
+      "fixture": {
+        "rootAuthor": {"login": "RNM7RT", "name": "Reviewer Name"},
+        "replies": [
+          {"author": {"login": "XND2KOR", "name": "Participant Name"}}
+        ]
+      },
+      "expected": {
+        "reviewerInitiator": "Reviewer Name (@RNM7RT)",
+        "participants": ["Participant Name (@XND2KOR)"],
+        "canonicalIdentityField": "login"
+      }
+    },
+    {
+      "id": "missing-profile-name",
+      "input": "Analyze the review discussion.",
+      "fixture": {
+        "rootAuthor": {"login": "RNM7RT", "name": null}
+      },
+      "expected": {
+        "reviewerInitiator": "@RNM7RT",
+        "analysisStatus": "COMPLETE"
+      }
+    }
+  ]
+}
