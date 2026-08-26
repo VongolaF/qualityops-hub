@@ -10,7 +10,7 @@ The MCP Atlassian integration registered 72 tool definitions (~18,000 tokens) at
 
 - Python 3.12+
 - `requests>=2.31`
-- Optional: `python-dotenv` (if you prefer loading `.env` via the library instead of the built-in fallback parser)
+- `python-dotenv>=1.0`
 
 ## Setup
 
@@ -126,3 +126,13 @@ Within this repository, `confcli` is the local Confluence CLI used by documentat
 1. **Markdown conversion is basic** — handles headings, bold, italic, lists, code blocks, and simple tables. Complex macros (Jira issue macro, status lozenges, etc.) are not supported.
 2. **No page deletion** — intentionally omitted for safety.
 3. **Local install only** — this repository vendors the source; recreate `.venv/` locally instead of treating it as a checked-in runtime.
+
+## Windows Notes
+
+- `confcli` now forces UTF-8 stdout/stderr with replacement for unsupported characters, which avoids `UnicodeEncodeError` when printing page content in PowerShell with legacy code pages.
+- If `python-dotenv` is not installed, fallback `.env` parsing now attempts multiple encodings (`utf-8-sig`, `utf-16*`, `cp1252`) to avoid decode failures on non-UTF-8 files.
+- For best compatibility, install `python-dotenv` in the tool venv:
+
+```powershell
+.venv/Scripts/python.exe -m pip install python-dotenv
+```
