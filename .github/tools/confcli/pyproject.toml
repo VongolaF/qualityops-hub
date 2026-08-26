@@ -3,7 +3,7 @@ name = "confcli"
 version = "1.0.0"
 description = "Confluence CLI tool for page management"
 requires-python = ">=3.12"
-dependencies = ["requests>=2.31"]
+dependencies = ["requests>=2.31", "python-dotenv>=1.0"]
 
 [project.scripts]
 confcli = "confcli.main:main"

@@ -27,6 +27,16 @@ from html import unescape
 from pathlib import Path
 
 
+def _configure_stdio() -> None:
+    """Use UTF-8 output with replacement to avoid Windows codec crashes."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            # Some stream wrappers do not support reconfigure; ignore safely.
+            pass
+
+
 def _find_env_file() -> "Path | None":
     """Find .env by walking up from this file's directory."""
     current = Path(__file__).resolve().parent
@@ -50,7 +60,18 @@ def _load_env():
     except ImportError:
         # Manual .env parsing as fallback, including simple ${VAR} expansion.
         pending: dict[str, str] = {}
-        for line in env_file.read_text().splitlines():
+
+        def _read_env_lines(path: Path) -> list[str]:
+            """Read .env with pragmatic encoding fallbacks for Windows."""
+            raw = path.read_bytes()
+            for enc in ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be", "cp1252"):
+                try:
+                    return raw.decode(enc).splitlines()
+                except UnicodeDecodeError:
+                    continue
+            return raw.decode("latin-1", errors="replace").splitlines()
+
+        for line in _read_env_lines(env_file):
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 key, _, value = line.partition("=")
@@ -673,6 +694,8 @@ def cmd_attachments(args):
 
 
 def main():
+    _configure_stdio()
+
     parser = argparse.ArgumentParser(
         prog="confcli",
         description="Lightweight CLI for Confluence Server REST API",
